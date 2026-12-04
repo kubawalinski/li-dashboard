@@ -1,8 +1,5 @@
 /* CSS zoom does not change viewport media queries. These attributes mirror
    the existing breakpoints using the controller's effective layout width. */
-html[data-ui-diagnostics-stacked] .device-grid{grid-template-columns:1fr}
-html[data-ui-diagnostics-stacked] .diagnostic-button{max-width:none}
-
 html[data-ui-small] .topbar{height:88px}
 html[data-ui-small] .card-heading{padding:16px;min-height:90px}
 html[data-ui-small] .service-title{gap:9px}
@@ -64,12 +61,6 @@ html[data-ui-phone] .player-area{margin:0 8px}
 html[data-ui-phone] .player-area iframe{min-width:0}
 html[data-ui-phone] .youtube-player iframe{min-height:220px}
 html[data-ui-phone] .page-footer{flex-direction:column;gap:10px}
-html[data-ui-phone] .device-card{padding:15px 12px;gap:9px;flex-wrap:wrap}
-html[data-ui-phone] .device-icon{width:28px}
-html[data-ui-phone] .device-heading{gap:8px}
-html[data-ui-phone] .device-copy{flex-basis:calc(100% - 40px)}
-html[data-ui-phone] .diagnostic-button{margin-left:37px;min-height:44px}
-html[data-ui-phone] .device-grid{gap:12px;margin-bottom:24px}
 html[data-ui-phone] .modal-backdrop{padding:12px}
 html[data-ui-phone] .modal{padding:28px 20px;max-height:calc(var(--ui-viewport-height,100vh) - 24px);border-radius:18px}
 html[data-ui-phone] .modal h2{font-size:1.75rem}

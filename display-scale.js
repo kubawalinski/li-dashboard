@@ -18,7 +18,7 @@
       html.style.setProperty('--ui-scale', String(result.scale));
       html.style.setProperty('--ui-viewport-height', result.height + 'px');
       html.setAttribute('data-ui-scale', String(Math.round(result.scale * 100)));
-      ['small', 'stacked', 'phone', 'diagnostics-stacked'].forEach(function (layout) {
+      ['small', 'stacked', 'phone'].forEach(function (layout) {
         if (result[layout]) html.setAttribute('data-ui-' + layout, '');
         else html.removeAttribute('data-ui-' + layout);
       });
@@ -66,7 +66,7 @@
       choice: choice, scale: scale, autoScale: autoScale,
       viewportWidth: width, width: effectiveWidth, height: height / scale,
       small: effectiveWidth <= 1150, stacked: effectiveWidth <= 920,
-      phone: effectiveWidth <= 620, 'diagnostics-stacked': effectiveWidth <= 1050
+      phone: effectiveWidth <= 620
     };
   }
   return { normalizeChoice: normalizeChoice, resolveDisplay: resolveDisplay };

@@ -80,7 +80,6 @@ test('unsafe manual magnification resets the active choice to Auto on a phone', 
     assert.equal(display.width, 390);
     assert.equal(display.phone, true);
     assert.equal(display.stacked, true);
-    assert.equal(display['diagnostics-stacked'], true);
   }
   const narrow = resolveDisplay(320, 568, '250');
   assert.equal(narrow.choice, 'auto');
@@ -99,7 +98,6 @@ test('the 360 effective pixel usability boundary is inclusive', () => {
 test('effective width, not raw viewport width, selects every responsive breakpoint', () => {
   const boundaries = [
     ['small', 1150],
-    ['diagnostics-stacked', 1050],
     ['stacked', 920],
     ['phone', 620]
   ];
@@ -112,7 +110,6 @@ test('effective width, not raw viewport width, selects every responsive breakpoi
   const zoomed = resolveDisplay(1280, 720, '200');
   assert.equal(zoomed.width, 640);
   assert.equal(zoomed.stacked, true, 'two native players must not be squeezed into a raw-desktop viewport');
-  assert.equal(zoomed['diagnostics-stacked'], true);
   assert.equal(zoomed.phone, false);
 });
 
