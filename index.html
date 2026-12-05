@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="responsive-scale.css">
   <script src="display-scale.js" defer></script>
   <script src="playlist-links.js" defer></script>
+  <script src="playlist-library.js" defer></script>
+  <script src="default-playlists.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -52,8 +54,9 @@
       <article class="media-card spotify-card" id="spotify-card">
         <header class="card-heading">
           <a class="service-title" href="https://open.spotify.com/" target="_blank" rel="noopener" aria-label="Otwórz Spotify w nowej karcie"><span class="service-logo"><svg><use href="#icon-spotify"></use></svg></span><div><h3>Spotify</h3><p id="spotify-label">Twoja playlista</p></div></a>
-          <button class="edit-button" type="button" data-edit="spotify" aria-label="Zmień playlistę Spotify"><svg class="icon"><use href="#icon-edit"></use></svg><span>Zmień playlistę</span></button>
+          <button class="edit-button" type="button" data-edit="spotify" aria-label="Dodaj playlistę Spotify"><svg class="icon"><use href="#icon-link"></use></svg><span>Dodaj playlistę</span></button>
         </header>
+        <div class="playlist-switcher" id="spotify-playlists" role="group" aria-label="Zapisane playlisty Spotify" hidden></div>
         <div class="player-area spotify-player" id="spotify-player-area">
           <div class="player-placeholder" id="spotify-placeholder">
             <div class="sound-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -63,13 +66,14 @@
           </div>
           <iframe id="spotify-player" title="Odtwarzacz playlisty Spotify" width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
         </div>
-        <div class="player-tools" id="spotify-player-tools" hidden><button type="button" class="text-button" data-reload="spotify">Odśwież odtwarzacz</button><button type="button" class="text-button" data-stop="spotify">Zatrzymaj</button></div>
+        <div class="player-tools" id="spotify-player-tools" hidden><button type="button" class="text-button" data-reload="spotify">Odśwież odtwarzacz</button><button type="button" class="text-button" data-stop="spotify">Zatrzymaj</button><button type="button" class="text-button" data-remove="spotify">Usuń wybraną</button></div>
       </article>
       <article class="media-card youtube-card" id="youtube-card">
         <header class="card-heading">
           <a class="service-title" href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="Otwórz YouTube w nowej karcie"><span class="service-logo"><svg><use href="#icon-youtube"></use></svg></span><div><h3>YouTube</h3><p id="youtube-label">Twoja playlista</p></div></a>
-          <button class="edit-button" type="button" data-edit="youtube" aria-label="Zmień playlistę YouTube"><svg class="icon"><use href="#icon-edit"></use></svg><span>Zmień playlistę</span></button>
+          <button class="edit-button" type="button" data-edit="youtube" aria-label="Dodaj playlistę YouTube"><svg class="icon"><use href="#icon-link"></use></svg><span>Dodaj playlistę</span></button>
         </header>
+        <div class="playlist-switcher" id="youtube-playlists" role="group" aria-label="Zapisane playlisty YouTube" hidden></div>
         <div class="player-area youtube-player" id="youtube-player-area">
           <div class="player-placeholder" id="youtube-placeholder">
             <div class="video-art" aria-hidden="true"><div class="video-ring"></div><div class="video-play"><svg><use href="#icon-play"></use></svg></div><div class="video-horizon"></div></div>
@@ -79,13 +83,13 @@
           </div>
           <iframe id="youtube-player" title="Odtwarzacz playlisty YouTube" width="100%" height="352" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
         </div>
-        <div class="player-tools" id="youtube-player-tools" hidden><button type="button" class="text-button" data-reload="youtube">Odśwież odtwarzacz</button><button type="button" class="text-button" data-stop="youtube">Zatrzymaj</button></div>
+        <div class="player-tools" id="youtube-player-tools" hidden><button type="button" class="text-button" data-reload="youtube">Odśwież odtwarzacz</button><button type="button" class="text-button" data-stop="youtube">Zatrzymaj</button><button type="button" class="text-button" data-remove="youtube">Usuń wybraną</button></div>
       </article>
     </section>
     <details class="help" id="help">
       <summary><span class="help-icon">?</span> Jak korzystać z dashboardu?<span class="summary-chevron"></span></summary>
       <div class="help-content">
-        <div><h3>Dodaj własne playlisty</h3><p>W Spotify lub YouTube wybierz „Udostępnij” i skopiuj link do playlisty. W panelu kliknij „Dodaj playlistę” lub „Zmień playlistę” i wklej link. Wybrana playlista zostanie zapamiętana w tej przeglądarce, również po ponownym otwarciu strony.</p></div>
+        <div><h3>Dodawaj i wybieraj playlisty</h3><p>Kliknij „Dodaj playlistę” i wpisz samo ID lub wklej pełny link. Spotify: ID to 22 znaki po /playlist/. YouTube: ID to fragment po list=. Zachowaj wielkość liter. Zapisane playlisty wybierasz przyciskami nad odtwarzaczem. Biblioteka i ostatni wybór zostają w tej przeglądarce po ponownym otwarciu strony. Zawartość tej samej playlisty możesz zmieniać na telefonie bez ponownego wpisywania ID w aucie.</p></div>
         <div><h3>Jakie playlisty działają?</h3><p>Spotify: użyj publicznej playlisty. YouTube: publicznej lub niepublicznej dostępnej przez link. Prywatne playlisty, automatyczne miksy i materiały z blokadą osadzania mogą nie działać. Odtwarzanie Spotify może być ograniczone do fragmentów, zależnie od konta i obsługi multimediów w przeglądarce samochodu.</p></div>
         <div><h3>Pełny serwis i własne konto</h3><p>Kliknij logo lub nazwę Spotify albo YouTube w nagłówku panelu, aby otworzyć pełny serwis w nowej karcie. Tam możesz się zalogować, wyszukiwać i przeglądać bibliotekę. Dashboard pozostaje w swojej karcie. Nie przechowuje haseł ani nie synchronizuje kont; wszyscy korzystający z tej przeglądarki widzą te same zapisane playlisty.</p></div>
       </div>
@@ -96,14 +100,16 @@
   <div class="modal-backdrop" id="playlist-modal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description" tabindex="-1">
       <button class="close-button" id="modal-close" type="button" aria-label="Zamknij"><svg class="icon"><use href="#icon-close"></use></svg></button>
-      <p class="eyebrow" id="modal-service">SPOTIFY</p><h2 id="modal-title">Twoja playlista</h2><p id="modal-description">Wklej link do publicznej playlisty Spotify.</p>
+      <p class="eyebrow" id="modal-service">SPOTIFY</p><h2 id="modal-title">Dodaj playlistę</h2><p id="modal-description" hidden></p>
       <form id="playlist-form" novalidate>
-        <label for="playlist-url">Link do playlisty</label>
-        <input id="playlist-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://open.spotify.com/playlist/…" maxlength="2048" aria-describedby="playlist-error">
+        <label id="playlist-url-label" for="playlist-url">Link lub ID playlisty</label>
+        <div class="playlist-input-row">
+          <input id="playlist-url" name="url" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ID playlisty lub pełny link" maxlength="2048" aria-describedby="playlist-error playlist-hint">
+          <button class="primary-button" id="playlist-submit" type="submit">Dodaj</button>
+        </div>
         <p id="playlist-error" class="form-error" role="alert" hidden></p>
-        <p class="form-note">Zapamiętamy link w tej przeglądarce. Dane konta pozostają w serwisie.</p>
-        <div class="modal-actions"><button class="primary-button" type="submit">Zapisz i otwórz</button><button class="secondary-button" id="modal-cancel" type="button">Anuluj</button></div>
-        <button class="text-button remove-button" id="remove-playlist" type="button" hidden>Usuń zapisaną playlistę</button>
+        <p class="form-note" id="playlist-hint">Wpisz samo ID lub wklej link. Zapiszemy playlistę w tej przeglądarce.</p>
+        <button class="text-button" id="modal-cancel" type="button">Anuluj</button>
       </form>
     </section>
   </div>

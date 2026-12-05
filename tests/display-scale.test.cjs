@@ -137,3 +137,11 @@ test('invalid viewport metrics fall back independently to finite positive geomet
     }
   }
 });
+
+test('compact dialogs follow logical height at manual zoom and in landscape', () => {
+  assert.equal(resolveDisplay(1280, 720, '200').short, true);
+  assert.equal(resolveDisplay(1280, 720, '100').short, false);
+  assert.equal(resolveDisplay(1920, 960, '200').short, true);
+  assert.equal(resolveDisplay(1920, 962, '200').short, false);
+  assert.equal(resolveDisplay(844, 390, '100').short, true);
+});

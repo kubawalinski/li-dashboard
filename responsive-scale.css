@@ -28,7 +28,7 @@ html[data-ui-stacked] .card-heading{padding:18px 24px}
 /* Viewport units would themselves be magnified by CSS zoom. Use the logical
    height supplied by the controller so the overlay and dialog stay reachable. */
 .modal-backdrop{bottom:auto;height:var(--ui-viewport-height,100vh)}
-.modal{max-height:calc(var(--ui-viewport-height,100vh) - 48px)}
+.modal{max-height:calc(var(--ui-viewport-height,100vh) - 32px)}
 
 html[data-ui-phone] .topbar{height:auto;min-height:82px;padding:12px 5%;gap:12px;flex-wrap:wrap}
 html[data-ui-phone] .brand{gap:14px}
@@ -62,9 +62,24 @@ html[data-ui-phone] .player-area iframe{min-width:0}
 html[data-ui-phone] .youtube-player iframe{min-height:220px}
 html[data-ui-phone] .page-footer{flex-direction:column;gap:10px}
 html[data-ui-phone] .modal-backdrop{padding:12px}
-html[data-ui-phone] .modal{padding:28px 20px;max-height:calc(var(--ui-viewport-height,100vh) - 24px);border-radius:18px}
-html[data-ui-phone] .modal h2{font-size:1.75rem}
+html[data-ui-phone] .modal{padding:20px 16px;max-height:calc(var(--ui-viewport-height,100vh) - 24px);border-radius:18px}
+html[data-ui-phone] .modal h2{font-size:1.25rem}
+html[data-ui-phone] .modal .eyebrow{margin-bottom:8px}
+html[data-ui-phone] .playlist-input-row{flex-wrap:wrap;gap:10px}
+html[data-ui-phone] .playlist-input-row input{flex-basis:100%}
+html[data-ui-phone] .playlist-input-row .primary-button{flex:1}
 html[data-ui-phone] .modal-actions{flex-wrap:wrap}
 html[data-ui-phone] .secondary-button{padding:14px 18px}
 html[data-ui-phone] .modal>p:not(.eyebrow){font-size:.95rem}
 html[data-ui-phone] .player-placeholder h4{font-size:1.6rem}
+
+/* A short logical viewport also occurs at high manual zoom. Keep the entry row
+   above a floating keyboard even when the keyboard does not resize the page. */
+html[data-ui-short] .modal-backdrop{padding-top:8px}
+html[data-ui-short] .modal{padding:14px 20px}
+html[data-ui-short] .modal .eyebrow{display:none}
+html[data-ui-short] .modal h2{font-size:1.2rem;line-height:1.2;margin-bottom:8px}
+html[data-ui-short] #playlist-url-label{font-size:.85rem;margin-bottom:6px}
+html[data-ui-short] .modal input{min-height:52px;padding:10px 12px}
+html[data-ui-short] .modal .close-button{top:6px;right:8px;width:44px;height:44px}
+html[data-ui-short] .modal .form-note{font-size:.75rem;line-height:1.4;margin-top:8px}

@@ -9,8 +9,11 @@
     youtube: { url: 'https://www.youtube.com/playlist?list=PL1B627337ED6F55F0' }
   };
   var settings = { theme: 'dark', spotify: null, youtube: null };
+  var library = window.LiPlaylistLibrary;
   var stopped = { spotify: false, youtube: false };
   var editing = null;
+  var editingMode = 'add';
+  var removingUrl = null;
   var returnFocus = null;
   var modal = document.getElementById('playlist-modal');
   var urlInput = document.getElementById('playlist-url');
@@ -37,22 +40,73 @@
   }
 
   function readSettings() {
+    var saved = null;
     try {
-      var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-      if (!saved || typeof saved !== 'object') return;
-      settings.theme = saved.theme === 'light' ? 'light' : 'dark';
-      services.forEach(function (service) {
-        var record = saved[service];
-        var playlist = record && typeof record === 'object' && parse(service, record.url);
-        if (playlist) {
-          // Ignore the old manually entered name; only cache titles fetched from the provider.
-          settings[service] = { url: playlist.url, title: typeof record.title === 'string' ? record.title.slice(0, 200) : '' };
-        }
-      });
+      saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
     } catch (error) {
       // Invalid or unavailable storage must never prevent the clock or links from working.
       document.getElementById('storage-message').hidden = false;
     }
+    if (!saved || typeof saved !== 'object') saved = {};
+    settings.theme = saved.theme === 'light' ? 'light' : 'dark';
+    services.forEach(function (service) {
+      var defaults = window.LiDefaultPlaylists && window.LiDefaultPlaylists[service];
+      settings[service] = library.create(service, saved[service], defaults);
+    });
+    // Persist the migration even when metadata is unavailable or a library is empty.
+    saveSettings();
+  }
+
+  function activePlaylist(service) {
+    return library.getActive(settings[service]);
+  }
+
+  function playlistTitle(service, record, index) {
+    return record.title || 'Playlista ' + names[service] + ' ' + (index + 1);
+  }
+
+  function refreshPlaylistTitles(service) {
+    var buttons = document.getElementById(service + '-playlists').querySelectorAll('button');
+    settings[service].playlists.forEach(function (record, index) {
+      var button = buttons[index];
+      if (!button) return;
+      var title = playlistTitle(service, record, index);
+      button.textContent = title;
+      button.title = title;
+    });
+  }
+
+  function focusPlaylist(service, url) {
+    var buttons = document.getElementById(service + '-playlists').querySelectorAll('button');
+    Array.prototype.forEach.call(buttons, function (button) {
+      if (button.getAttribute('data-playlist-url') === url) button.focus();
+    });
+  }
+
+  function renderPlaylistChoices(service) {
+    var group = document.getElementById(service + '-playlists');
+    group.textContent = '';
+    group.hidden = !settings[service].playlists.length;
+    settings[service].playlists.forEach(function (record, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'playlist-choice';
+      button.textContent = playlistTitle(service, record, index);
+      button.title = button.textContent;
+      button.setAttribute('data-playlist-url', record.url);
+      button.setAttribute('aria-pressed', String(record.url === settings[service].activeUrl));
+      button.addEventListener('click', function () {
+        if (settings[service].activeUrl === record.url) return;
+        library.select(settings[service], record.url);
+        stopped[service] = false;
+        saveSettings();
+        renderPlayer(service);
+        loadPlaylistTitle(service);
+        focusPlaylist(service, record.url);
+        announce('Wybrano: ' + playlistTitle(service, record, index) + '.');
+      });
+      group.appendChild(button);
+    });
   }
 
   function updatePlaylistLabel(service, title) {
@@ -62,7 +116,7 @@
   }
 
   function loadPlaylistTitle(service) {
-    var record = settings[service];
+    var record = activePlaylist(service);
     var requestNumber = ++titleRequests[service];
     if (!record) return;
     var url = record.url;
@@ -75,7 +129,8 @@
     if (controller) options.signal = controller.signal;
     var expired = false;
     function isCurrent() {
-      return !expired && titleRequests[service] === requestNumber && settings[service] && settings[service].url === url;
+      var current = activePlaylist(service);
+      return !expired && titleRequests[service] === requestNumber && current && current.url === url;
     }
     var timeout = window.setTimeout(function () {
       if (isCurrent()) updatePlaylistLabel(service, fallback);
@@ -93,8 +148,9 @@
         if (!isCurrent()) return;
         var title = data && typeof data.title === 'string' ? data.title.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
         if (!title) { updatePlaylistLabel(service, fallback); return; }
-        settings[service].title = title;
+        record.title = title;
         updatePlaylistLabel(service, title);
+        refreshPlaylistTitles(service);
         saveSettings();
       }, function () {
         window.clearTimeout(timeout);
@@ -103,7 +159,8 @@
   }
 
   function renderPlayer(service, reload) {
-    var record = settings[service];
+    var record = activePlaylist(service);
+    renderPlaylistChoices(service);
     var playlist = record && parse(service, record.url);
     var frame = document.getElementById(service + '-player');
     var placeholder = document.getElementById(service + '-placeholder');
@@ -164,16 +221,25 @@
     urlInput.removeAttribute('aria-invalid');
   }
 
-  function openEditor(service, trigger) {
+  function openEditor(service, trigger, mode) {
     editing = service;
+    editingMode = mode === 'remove' ? 'remove' : 'add';
     returnFocus = trigger || document.activeElement;
-    var record = settings[service];
+    var record = activePlaylist(service);
+    var removing = editingMode === 'remove';
+    removingUrl = removing && record ? record.url : null;
     document.getElementById('modal-service').textContent = names[service].toUpperCase();
-    document.getElementById('modal-title').textContent = 'Twoja playlista ' + names[service];
-    document.getElementById('modal-description').textContent = service === 'spotify' ? 'Wklej link do publicznej playlisty Spotify.' : 'Wklej link do playlisty YouTube: publicznej lub niepublicznej dostępnej przez link.';
-    urlInput.placeholder = service === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://www.youtube.com/playlist?list=…';
-    urlInput.value = record ? record.url : '';
-    document.getElementById('remove-playlist').hidden = !record;
+    document.getElementById('modal-title').textContent = removing ? 'Usunąć wybraną playlistę?' : 'Dodaj playlistę ' + names[service];
+    var description = document.getElementById('modal-description');
+    description.hidden = !removing;
+    description.textContent = removing && record ? (record.title || 'Playlista ' + names[service]) : '';
+    document.getElementById('playlist-url-label').hidden = removing;
+    urlInput.hidden = removing;
+    urlInput.disabled = removing;
+    urlInput.placeholder = service === 'spotify' ? '22 znaki ID lub pełny link' : 'ID po list= lub pełny link';
+    urlInput.value = '';
+    document.getElementById('playlist-submit').textContent = removing ? 'Usuń playlistę' : 'Dodaj';
+    document.getElementById('playlist-hint').textContent = removing ? 'Usuniemy ją tylko z tej przeglądarki. Playlista w serwisie pozostanie bez zmian.' : service === 'spotify' ? 'Spotify: wpisz 22 znaki po /playlist/ lub wklej link do publicznej playlisty. Zachowaj wielkość liter.' : 'YouTube: wpisz ID po list= lub wklej link. Playlista musi być publiczna lub niepubliczna dostępna przez link. Zachowaj wielkość liter.';
     clearError();
     modal.hidden = false;
     document.body.classList.add('modal-open');
@@ -182,7 +248,10 @@
     topbar.setAttribute('inert', '');
     main.setAttribute('aria-hidden', 'true');
     topbar.setAttribute('aria-hidden', 'true');
-    urlInput.focus();
+    // Focus the dialog so the car's keyboard stays closed until a tap on the input.
+    modal.querySelector('.modal').scrollTop = 0;
+    modal.scrollTop = 0;
+    modal.querySelector('.modal').focus();
   }
 
   function closeEditor() {
@@ -193,13 +262,14 @@
     main.removeAttribute('aria-hidden');
     topbar.removeAttribute('aria-hidden');
     editing = null;
-    if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
+    removingUrl = null;
+    if (returnFocus && document.contains(returnFocus) && !returnFocus.closest('[hidden]')) returnFocus.focus();
   }
 
   document.querySelectorAll('[data-edit]').forEach(function (button) {
     button.addEventListener('click', function () {
       var service = button.getAttribute('data-edit');
-      if (button.closest('.player-placeholder') && settings[service] && stopped[service]) {
+      if (button.closest('.player-placeholder') && activePlaylist(service) && stopped[service]) {
         stopped[service] = false;
         renderPlayer(service);
         document.querySelector('[data-stop="' + service + '"]').focus();
@@ -210,41 +280,46 @@
   document.getElementById('playlist-form').addEventListener('submit', function (event) {
     event.preventDefault();
     if (!editing) return;
+    var service = editing;
+    if (editingMode === 'remove') {
+      library.remove(settings[service], removingUrl);
+      titleRequests[service] += 1;
+      stopped[service] = false;
+      saveSettings();
+      renderPlayer(service);
+      loadPlaylistTitle(service);
+      closeEditor();
+      document.querySelector('.card-heading [data-edit="' + service + '"]').focus();
+      announce('Usunięto playlistę ' + names[service] + ' z tej przeglądarki.');
+      return;
+    }
     var playlist = parse(editing, urlInput.value);
     if (!playlist) {
-      errorMessage.textContent = editing === 'spotify' ? 'Wklej pełny link do playlisty, np. https://open.spotify.com/playlist/… . Link do utworu lub profilu nie jest playlistą.' : 'Wklej link do playlisty z parametrem list=… . Automatyczne miksy, „Do obejrzenia” i „Polubione” nie są obsługiwane.';
+      errorMessage.textContent = editing === 'spotify' ? 'Wpisz 22-znakowe ID lub pełny link do playlisty Spotify. Link do utworu lub profilu nie jest playlistą.' : 'Wpisz ID lub link do playlisty YouTube z list=… . Automatyczne miksy, „Do obejrzenia” i „Polubione” nie są obsługiwane.';
       errorMessage.hidden = false;
       urlInput.setAttribute('aria-invalid', 'true');
       urlInput.focus();
       return;
     }
-    var service = editing;
-    settings[service] = { url: playlist.url, title: '' };
+    var duplicate = settings[service].playlists.some(function (record) { return record.url === playlist.url; });
+    library.add(service, settings[service], playlist.url);
     stopped[service] = false;
     saveSettings();
     renderPlayer(service);
     loadPlaylistTitle(service);
     closeEditor();
-    // The empty-state add button has just been hidden; focus the persistent edit control.
-    document.querySelector('.card-heading [data-edit="' + service + '"]').focus();
-    announce('Zapisano playlistę ' + names[service] + '.');
+    focusPlaylist(service, playlist.url);
+    announce(duplicate ? 'Ta playlista jest już zapisana. Wybrano ją do odtwarzania.' : 'Dodano playlistę ' + names[service] + '.');
   });
 
   urlInput.addEventListener('input', clearError);
   document.getElementById('modal-close').addEventListener('click', closeEditor);
   document.getElementById('modal-cancel').addEventListener('click', closeEditor);
   modal.addEventListener('click', function (event) { if (event.target === modal) closeEditor(); });
-  document.getElementById('remove-playlist').addEventListener('click', function () {
-    if (!editing) return;
-    var service = editing;
-    settings[service] = null;
-    titleRequests[service] += 1;
-    stopped[service] = false;
-    saveSettings();
-    renderPlayer(service);
-    closeEditor();
-    document.querySelector('.card-heading [data-edit="' + service + '"]').focus();
-    announce('Usunięto zapisaną playlistę ' + names[service] + '.');
+  document.querySelectorAll('[data-remove]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      openEditor(button.getAttribute('data-remove'), button, 'remove');
+    });
   });
 
   document.addEventListener('keydown', function (event) {
@@ -254,7 +329,8 @@
       var focusable = Array.prototype.filter.call(modal.querySelectorAll('button, input, [tabindex="0"]'), function (element) { return !element.hidden && !element.disabled; });
       var first = focusable[0];
       var last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+      var outsideControls = focusable.indexOf(document.activeElement) < 0;
+      if (event.shiftKey && (document.activeElement === first || outsideControls)) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     }
   });
@@ -262,7 +338,7 @@
   document.querySelectorAll('[data-sample]').forEach(function (button) {
     button.addEventListener('click', function () {
       var service = button.getAttribute('data-sample');
-      settings[service] = { url: samples[service].url, title: '' };
+      library.add(service, settings[service], samples[service]);
       stopped[service] = false;
       saveSettings();
       renderPlayer(service);
