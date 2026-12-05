@@ -31,7 +31,9 @@
 
   function parseSpotifyPlaylist(raw) {
     if (typeof raw !== "string") return null;
-    var uri = /^spotify:playlist:([a-zA-Z0-9]{22})$/.exec(raw.trim());
+    var value = raw.trim();
+    if (/^[a-zA-Z0-9]{22}$/.test(value)) return spotifyResult(value);
+    var uri = /^spotify:playlist:([a-zA-Z0-9]{22})$/.exec(value);
     if (uri) return spotifyResult(uri[1]);
 
     var parsed = parseHttpsUrl(raw);
@@ -40,8 +42,26 @@
     return match ? spotifyResult(match[1]) : null;
   }
 
+  function youtubeResult(id) {
+    // Watch Later / liked videos need an account; generated radio mixes are
+    // not ordinary shareable playlists and do not reliably work in embeds.
+    if (id === "WL" || id === "LL" || /^RD/.test(id)) return null;
+    if (!/^[a-zA-Z0-9_-]{10,150}$/.test(id)) return null;
+
+    return {
+      id: id,
+      url: "https://www.youtube.com/playlist?list=" + encodeURIComponent(id),
+      embedUrl: "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(id) + "&playsinline=1&rel=0&hl=pl"
+    };
+  }
+
   function parseYouTubePlaylist(raw) {
-    var parsed = parseHttpsUrl(raw);
+    if (typeof raw !== "string") return null;
+    var value = raw.trim();
+    var direct = youtubeResult(value);
+    if (direct) return direct;
+
+    var parsed = parseHttpsUrl(value);
     if (!parsed) return null;
 
     var host = parsed.hostname;
@@ -57,17 +77,7 @@
 
     var lists = parsed.searchParams.getAll("list");
     if (lists.length !== 1) return null;
-    var id = lists[0];
-    // Watch Later / liked videos need an account; generated radio mixes are
-    // not ordinary shareable playlists and do not reliably work in embeds.
-    if (id === "WL" || id === "LL" || /^RD/.test(id)) return null;
-    if (!/^[a-zA-Z0-9_-]{10,150}$/.test(id)) return null;
-
-    return {
-      id: id,
-      url: "https://www.youtube.com/playlist?list=" + encodeURIComponent(id),
-      embedUrl: "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(id) + "&playsinline=1&rel=0&hl=pl"
-    };
+    return youtubeResult(lists[0]);
   }
 
   return {
