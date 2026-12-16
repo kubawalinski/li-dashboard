@@ -79,7 +79,8 @@ html[data-ui-short] .modal-backdrop{padding-top:8px}
 html[data-ui-short] .modal{padding:14px 20px}
 html[data-ui-short] .modal .eyebrow{display:none}
 html[data-ui-short] .modal h2{font-size:1.2rem;line-height:1.2;margin-bottom:8px}
-html[data-ui-short] #playlist-url-label{font-size:.85rem;margin-bottom:6px}
+html[data-ui-short] #playlist-url-label,
+html[data-ui-short] #location-coords-label{font-size:.85rem;margin-bottom:6px}
 html[data-ui-short] .modal input{min-height:52px;padding:10px 12px}
 html[data-ui-short] .modal .close-button{top:6px;right:8px;width:44px;height:44px}
 html[data-ui-short] .modal .form-note{font-size:.75rem;line-height:1.4;margin-top:8px}

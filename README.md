@@ -11,7 +11,7 @@ Statyczny dashboard dla przeglądarki Li Auto, publikowany przez GitHub Pages po
 - Playlisty domyślne z publicznego pliku `default-playlists.js`, automatyczne nazwy, usuwanie jednej wybranej playlisty po potwierdzeniu i playlisty przykładowe.
 - Biblioteki playlist, aktywny wybór i wygląd zapisane w `localStorage` danej przeglądarki; bez własnego backendu, kont dashboardu, tokenów i haseł.
 - Formularz dodawania u góry ekranu, bez automatycznego otwierania klawiatury, oraz dołączona czcionka Noto Sans z polskimi znakami.
-- Zatrzymanie przez wyładowanie odtwarzacza, ponowne wczytanie, jasny / ciemny wygląd oraz pełny ekran, jeśli przeglądarka go obsługuje.
+- Zatrzymanie przez wyładowanie odtwarzacza, ponowne wczytanie, automatyczny (wg wschodu i zachodu słońca) lub ręczny jasny / ciemny wygląd oraz pełny ekran, jeśli przeglądarka go obsługuje.
 - Logo i nazwa Spotify / YouTube w nagłówku panelu otwierają pełny serwis w nowej karcie (`target="_blank"`, `rel="noopener"`). Dashboard pozostaje otwarty.
 
 ## Playlisty i ograniczenia
@@ -54,6 +54,14 @@ Formularz dodawania znajduje się przy górnej krawędzi, z polem i przyciskiem 
 
 Czcionka Noto Sans jest dostarczana lokalnie z pliku `fonts/noto-sans-latin-variable.woff2`, z pełnym polskim alfabetem i zakresem grubości 100–900. Nie wymaga CDN ani zainstalowanej w samochodzie czcionki z polskimi znakami. Przy publikacji zachowaj katalog `fonts`, w tym licencję `OFL.txt`; pochodzenie fontu opisuje `fonts/README.md`.
 
+## Automatyczny wygląd (wschód i zachód słońca)
+
+Przy pierwszym uruchomieniu (gdy w `localStorage` nie zapisano jeszcze współrzędnych) dashboard wyświetla okno konfiguracji lokalizacji. Współrzędne nie są zapisane w repozytorium — każdy użytkownik wpisuje własne (np. `52.2297, 21.0122` z Map Google) lub pobiera je z przeglądarki przyciskiem „Pobierz z urządzenia”. Zapis trafia wyłącznie do `localStorage` danej przeglądarki.
+
+- **Harmonogram:** przejście na tryb **jasny 15 minut po wschodzie słońca** i na **ciemny 15 minut przed zachodem** (algorytm astronomiczny NOAA w czasie UTC — działa w pełni offline i jest odporny na zmianę czasu letniego/zimowego).
+- **Jeden przycisk w nagłówku:** po ustawieniu lokalizacji przycisk przełącza tryby `Auto` → przeciwny wygląd ręczny → drugi wygląd ręczny → `Auto`, bez przeładowywania odtwarzaczy Spotify i YouTube.
+- **Zmiana lub usunięcie lokalizacji:** w stopce strony znajduje się przycisk pozwalający w dowolnym momencie zmienić lub usunąć zapisane współrzędne (albo wrócić do ich konfiguracji po wcześniejszym pominięciu).
+
 ## Sprawdzenie lokalne
 
 Można użyć dowolnego serwera statycznego. Otwieraj przez HTTP(S), nie `file://`: YouTube wymaga nagłówka Referer. Strona i iframe'y używają `strict-origin-when-cross-origin`.
@@ -64,6 +72,7 @@ node --check playlist-links.js
 node --check playlist-library.js
 node --check default-playlists.js
 node --check display-scale.js
+node --check solar-theme.js
 node --test tests/*.test.cjs
 ```
 
