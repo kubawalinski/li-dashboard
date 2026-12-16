@@ -8,13 +8,11 @@ html[data-ui-small] .service-logo svg{width:30px}
 html[data-ui-small] .edit-button{padding:10px;gap:6px}
 html[data-ui-small] .media-grid{gap:18px}
 html[data-ui-small] .welcome{min-height:220px}
-html[data-ui-small] .section-caption{font-size:.82rem}
 
 html[data-ui-stacked] .media-grid{grid-template-columns:1fr}
 html[data-ui-stacked] .welcome{min-height:210px}
 html[data-ui-stacked] .welcome-copy .eyebrow{font-size:.65rem}
 html[data-ui-stacked] .clock{font-size:6rem}
-html[data-ui-stacked] .section-caption{display:none}
 html[data-ui-stacked] .help-content{grid-template-columns:1fr;gap:22px}
 html[data-ui-stacked] .player-area{margin:0 12px}
 html[data-ui-stacked] .youtube-player.is-loaded{min-height:0}
@@ -49,7 +47,7 @@ html[data-ui-phone] .welcome-caption{font-size:1rem}
 html[data-ui-phone] .clock-block{text-align:left}
 html[data-ui-phone] .clock{font-size:6.6rem}
 html[data-ui-phone] .date{font-size:.9rem;margin-top:10px}
-html[data-ui-phone] .section-heading{margin:2px 0 16px}
+html[data-ui-phone] .sun-times{font-size:.84rem;margin:6px 0 0}
 html[data-ui-phone] .card-heading{padding:16px 13px;gap:8px}
 html[data-ui-phone] .service-title h3{font-size:1.2rem}
 html[data-ui-phone] .service-title p{font-size:.8rem}

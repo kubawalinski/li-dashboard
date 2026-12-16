@@ -29,6 +29,8 @@
   var locationClearButton = document.getElementById('location-clear');
   var locationCancelButton = document.getElementById('location-cancel');
   var locationSettingsButton = document.getElementById('location-settings-button');
+  var sunTimesElement = document.getElementById('sun-times');
+  var lastSunTimesDayKey = '';
   var main = document.getElementById('main');
   var topbar = document.querySelector('.topbar');
 
@@ -213,6 +215,42 @@
     return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
   }
 
+  function updateSunTimes(now, force) {
+    if (!sunTimesElement) return;
+    if (!settings.location || !solarTheme) {
+      sunTimesElement.hidden = true;
+      sunTimesElement.textContent = '';
+      sunTimesElement.removeAttribute('title');
+      lastSunTimesDayKey = '';
+      return;
+    }
+    var date = now instanceof Date ? now : new Date();
+    var dayKey = date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate() + ':' + settings.location.lat + ',' + settings.location.lon;
+    if (!force && dayKey === lastSunTimesDayKey) return;
+    lastSunTimesDayKey = dayKey;
+    var schedule = solarTheme.getSolarSchedule(date, settings.location);
+    if (!schedule) {
+      sunTimesElement.hidden = true;
+      sunTimesElement.textContent = '';
+      sunTimesElement.removeAttribute('title');
+      return;
+    }
+    if (schedule.sunrise && schedule.sunset) {
+      sunTimesElement.textContent = 'Wschód ' + formatClockTime(schedule.sunrise) + ' · Zachód ' + formatClockTime(schedule.sunset);
+      sunTimesElement.title = 'Automatyczny wygląd: jasny od ' + formatClockTime(schedule.lightStart) + ', ciemny od ' + formatClockTime(schedule.darkStart);
+    } else if (schedule.polarState === 'day') {
+      sunTimesElement.textContent = 'Dzień polarny';
+      sunTimesElement.removeAttribute('title');
+    } else if (schedule.polarState === 'night') {
+      sunTimesElement.textContent = 'Noc polarna';
+      sunTimesElement.removeAttribute('title');
+    } else {
+      sunTimesElement.hidden = true;
+      return;
+    }
+    sunTimesElement.hidden = false;
+  }
+
   function updateLocationFooter() {
     if (!locationSettingsButton) return;
     if (settings.location && solarTheme) {
@@ -279,6 +317,7 @@
     clock.setAttribute('aria-label', 'Bieżąca godzina: ' + time);
     document.getElementById('date').textContent = now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('greeting').textContent = hours >= 5 && hours < 18 ? 'Dzień dobry.' : 'Dobry wieczór.';
+    updateSunTimes(now, Boolean(forceThemeCheck));
     var minute = Math.floor(now.getTime() / 60000);
     if (settings.location && settings.themeMode === 'auto' && (forceThemeCheck || minute !== lastThemeCheckMinute)) {
       lastThemeCheckMinute = minute;
@@ -450,7 +489,9 @@
       settings.locationPromptDismissed = false;
       settings.themeMode = 'auto';
       lastThemeCheckMinute = -1;
-      applyTheme(new Date());
+      var now = new Date();
+      applyTheme(now);
+      updateSunTimes(now, true);
       updateLocationFooter();
       saveSettings();
       closeActiveModal();
@@ -461,7 +502,9 @@
       settings.location = null;
       settings.locationPromptDismissed = true;
       settings.themeMode = settings.theme === 'light' ? 'light' : 'dark';
-      applyTheme(new Date());
+      var now = new Date();
+      applyTheme(now);
+      updateSunTimes(now, true);
       updateLocationFooter();
       saveSettings();
       closeActiveModal();
