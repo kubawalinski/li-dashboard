@@ -96,6 +96,8 @@ h1{font-size:clamp(2rem,3.15vw,3.3rem);font-weight:450;letter-spacing:-.04em;mar
 .footer-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .footer-link{background:transparent;color:var(--muted);padding:4px 0;font-size:.8rem;text-decoration:underline;text-underline-offset:4px;border-radius:6px}
 .footer-link:hover{color:var(--text)}
+a.footer-mic-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;border-radius:10px}
+a.footer-mic-link:active{color:var(--text)}
 .footer-separator{padding:0 8px;color:var(--border)}
 .notice{font-size:1rem;line-height:1.6;border:1px solid #bba66b66;background:#bba66b10;border-radius:12px;padding:14px 20px;color:var(--text);margin:0 0 20px}
 .modal-backdrop{position:fixed;inset:0;z-index:10;background:#060a0bd9;display:flex;align-items:flex-start;justify-content:center;padding:16px 24px;overflow-y:auto}

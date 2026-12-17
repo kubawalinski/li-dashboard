@@ -22,8 +22,18 @@ test('mic test page is a single root file with no external dependencies', () => 
   assert.equal(page.includes('li-dashboard'), false);
 });
 
-test('dashboard does not link to the mic test page', () => {
-  for (const file of ['index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'solar-theme.js']) {
+test('dashboard footer links to the mic test page', () => {
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const footerMatch = index.match(/<footer class="page-footer">([\s\S]*?)<\/footer>/);
+  assert.ok(footerMatch, 'dashboard footer is present');
+  const footer = footerMatch[1];
+  const linkMatch = footer.match(/<a\s+class="footer-link footer-mic-link"\s+href="([^"]+)">([^<]+)<\/a>/);
+  assert.ok(linkMatch, 'footer contains the microphone test link');
+  assert.equal(linkMatch[1], 'mic-test.html');
+  assert.equal(linkMatch[2], 'Test mikrofonu');
+  assert.equal(fs.existsSync(path.join(root, linkMatch[1])), true);
+  assert.equal(index.replace(footerMatch[0], '').includes('mic-test'), false);
+  for (const file of ['app.js', 'manifest.webmanifest', 'solar-theme.js']) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     assert.equal(text.includes('mic-test'), false, file);
   }
