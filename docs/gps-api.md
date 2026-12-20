@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-- **Base URL:** `https://api.li.walin.ski`
+- **Base URL:** `https://api-li-dashboard.apps.grok.bot`
 - **Purpose:** receives live GPS coordinates from Kuba's Android app ("Przekaźnik") and exposes them, together with the GPS relay configuration, to the car dashboard at `https://li.walin.ski`.
 
 ### Public endpoints (no auth)
@@ -90,7 +90,7 @@ Response `200`: full updated config object including `updatedAt`.
 ## 4. Frontend integration notes (for Codex)
 
 ```js
-const API = "https://api.li.walin.ski";
+const API = "https://api-li-dashboard.apps.grok.bot";
 const getToken = () => localStorage.getItem("li_gps_token");
 
 async function api(path, options = {}) {
